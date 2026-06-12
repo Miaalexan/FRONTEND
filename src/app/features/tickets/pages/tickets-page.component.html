@@ -1,0 +1,77 @@
+<div class="page-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🎫</span>
+      <span class="logo-text">TicketApp</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" href="/tickets">🎫 Tickets</a>
+      <a class="nav-item" href="/clients">👥 Clientes</a>
+      <a class="nav-item" href="/categories">🏷️ Categorías</a>
+    </nav>
+    <button class="btn-logout" (click)="logout()">🚪 Cerrar sesión</button>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1>Tickets de soporte</h1>
+        <p>Gestiona y da seguimiento a todos los tickets</p>
+      </div>
+      <button class="btn-new" (click)="showForm = !showForm">
+        {{ showForm ? '✕ Cancelar' : '+ Nuevo ticket' }}
+      </button>
+    </div>
+
+    <!-- Formulario nuevo ticket -->
+    <div class="form-card" *ngIf="showForm">
+      <h2>Crear ticket</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Título</label>
+          <input type="text" placeholder="Título del ticket" [(ngModel)]="newTitle" />
+        </div>
+        <div class="form-group">
+          <label>Prioridad</label>
+          <select [(ngModel)]="newPriority">
+            <option value="baja">Baja</option>
+            <option value="media">Media</option>
+            <option value="alta">Alta</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <textarea placeholder="Describe el problema..." [(ngModel)]="newDescription" rows="3"></textarea>
+      </div>
+      <div class="error-msg" *ngIf="errorMessage">{{ errorMessage }}</div>
+      <button class="btn-submit" (click)="createTicket()" [disabled]="loading">
+        {{ loading ? 'Creando...' : 'Crear ticket' }}
+      </button>
+    </div>
+
+    <!-- Lista de tickets -->
+    <div class="tickets-grid">
+      <div class="ticket-card" *ngFor="let ticket of tickets()">
+        <div class="ticket-header">
+          <span class="ticket-title">{{ ticket.title }}</span>
+          <div class="ticket-badges">
+            <span class="badge" [ngClass]="getPriorityClass(ticket.priority)">{{ ticket.priority }}</span>
+            <span class="badge" [ngClass]="getStatusClass(ticket.status)">{{ ticket.status }}</span>
+          </div>
+        </div>
+        <p class="ticket-desc">{{ ticket.description }}</p>
+        <div class="ticket-footer">
+          <span class="ticket-date">{{ ticket.createdAt | date:'dd/MM/yyyy' }}</span>
+          <button class="btn-delete" (click)="deleteTicket(ticket._id!)">Eliminar</button>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="tickets().length === 0">
+        <span>No hay tickets todavía. ¡Crea el primero!</span>
+      </div>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,70 @@
+<div class="page-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🎫</span>
+      <span class="logo-text">TicketApp</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" href="/tickets">🎫 Tickets</a>
+      <a class="nav-item" href="/clients">👥 Clientes</a>
+      <a class="nav-item active" href="/categories">🏷️ Categorías</a>
+    </nav>
+    <button class="btn-logout" (click)="logout()">🚪 Cerrar sesión</button>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1>Categorías</h1>
+        <p>Organiza los tickets por categoría</p>
+      </div>
+      <button class="btn-new" (click)="showForm = !showForm">
+        {{ showForm ? '✕ Cancelar' : '+ Nueva categoría' }}
+      </button>
+    </div>
+
+    <div class="form-card" *ngIf="showForm">
+      <h2>Nueva categoría</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" placeholder="Nombre de la categoría" [(ngModel)]="newName" />
+        </div>
+        <div class="form-group">
+          <label>Nivel</label>
+          <select [(ngModel)]="newLevel">
+            <option value="bajo">Bajo</option>
+            <option value="medio">Medio</option>
+            <option value="alto">Alto</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <textarea placeholder="Describe esta categoría..." [(ngModel)]="newDescription" rows="2"></textarea>
+      </div>
+      <div class="error-msg" *ngIf="errorMessage">{{ errorMessage }}</div>
+      <button class="btn-submit" (click)="createCategory()" [disabled]="loading">
+        {{ loading ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+
+    <div class="categories-grid">
+      <div class="category-card" *ngFor="let cat of categories()">
+        <div class="cat-header">
+          <span class="cat-name">{{ cat.name }}</span>
+          <span class="badge" [ngClass]="getLevelClass(cat.level)">{{ cat.level }}</span>
+        </div>
+        <p class="cat-desc">{{ cat.description }}</p>
+        <div class="cat-footer">
+          <span class="cat-date">{{ cat.createdAt | date:'dd/MM/yyyy' }}</span>
+          <button class="btn-delete" (click)="deleteCategory(cat._id!)">Eliminar</button>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="categories().length === 0">
+        No hay categorías registradas todavía.
+      </div>
+    </div>
+  </main>
+</div>
